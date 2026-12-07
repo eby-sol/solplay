@@ -1,0 +1,19 @@
+# Vendored copy of solana-invoke 0.4.0 used ONLY so native (host) tests can run CPIs.
+# On-chain (target_os = "solana") code is unchanged from upstream; on the host,
+# CPIs are forwarded to the syscall stubs that solana-program-test installs.
+[package]
+name = "solana-invoke"
+version = "0.4.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+solana-account-info = "2"
+solana-define-syscall = "2"
+solana-instruction = "2"
+solana-program-entrypoint = "2"
+solana-stable-layout = "2"
+
+[target.'cfg(not(target_os = "solana"))'.dependencies]
+solana-sysvar = "2"

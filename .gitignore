@@ -1,0 +1,16 @@
+# build output
+target/
+**/node_modules/
+app/.next/
+app/out/
+house/dist/
+*.tsbuildinfo
+app/next-env.d.ts
+
+# secrets — never commit
+.env
+**/.env
+house/data/
+house/operator.json
+*-keypair.json
+id.json

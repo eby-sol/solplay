@@ -1,0 +1,1874 @@
+{
+  "address": "CeRXXJKFR4CCQtLXiG39hnNh3HQ9NuxKjGYprxeFT3qH",
+  "metadata": {
+    "name": "solplay",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Provably-fair multi-game program for Solana devnet"
+  },
+  "instructions": [
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "cfg",
+          "type": {
+            "defined": {
+              "name": "HouseConfig"
+            }
+          }
+        },
+        {
+          "name": "initial_funding",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "cfg",
+          "type": {
+            "defined": {
+              "name": "HouseConfig"
+            }
+          }
+        },
+        {
+          "name": "new_admin",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fund_vault",
+      "discriminator": [
+        26,
+        33,
+        207,
+        242,
+        119,
+        108,
+        134,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "funder",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw_vault",
+      "discriminator": [
+        135,
+        7,
+        237,
+        120,
+        149,
+        94,
+        95,
+        7
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "init_chain",
+      "discriminator": [
+        208,
+        58,
+        100,
+        104,
+        45,
+        24,
+        216,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "chain",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "stream",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "commit_chain",
+      "discriminator": [
+        178,
+        199,
+        163,
+        43,
+        37,
+        40,
+        130,
+        214
+      ],
+      "accounts": [
+        {
+          "name": "operator",
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "chain",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "commit",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "len",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "init_player",
+      "discriminator": [
+        114,
+        27,
+        219,
+        144,
+        50,
+        15,
+        228,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "self_exclude",
+      "discriminator": [
+        18,
+        245,
+        91,
+        0,
+        7,
+        239,
+        172,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "signer": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "seconds",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "place_instant_bet",
+      "discriminator": [
+        0,
+        108,
+        225,
+        5,
+        243,
+        237,
+        222,
+        222
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        },
+        {
+          "name": "bet",
+          "writable": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "chain",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "game",
+          "type": "u8"
+        },
+        {
+          "name": "param_a",
+          "type": "u32"
+        },
+        {
+          "name": "param_b",
+          "type": "u32"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "client_seed",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_instant_bet",
+      "discriminator": [
+        184,
+        158,
+        165,
+        213,
+        73,
+        222,
+        155,
+        120
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "docs": [
+            "Anyone holding the seed can settle; normally the house service."
+          ],
+          "signer": true
+        },
+        {
+          "name": "bet",
+          "writable": true
+        },
+        {
+          "name": "player",
+          "writable": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "chain",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "server_seed",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "refund_instant_bet",
+      "discriminator": [
+        112,
+        71,
+        0,
+        139,
+        22,
+        116,
+        248,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "bet",
+          "writable": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "open_round",
+      "discriminator": [
+        66,
+        235,
+        123,
+        240,
+        8,
+        35,
+        185,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "chain",
+          "writable": true
+        },
+        {
+          "name": "round",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "game",
+          "type": "u8"
+        },
+        {
+          "name": "id",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "place_round_bet",
+      "discriminator": [
+        173,
+        68,
+        62,
+        150,
+        112,
+        51,
+        113,
+        255
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        },
+        {
+          "name": "round",
+          "writable": true
+        },
+        {
+          "name": "round_bet",
+          "writable": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "selection",
+          "type": "u8"
+        },
+        {
+          "name": "auto_cashout_x100",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "start_crash",
+      "discriminator": [
+        168,
+        166,
+        130,
+        235,
+        141,
+        204,
+        206,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "operator",
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "round",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cash_out",
+      "discriminator": [
+        1,
+        110,
+        57,
+        58,
+        159,
+        157,
+        243,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "signer": true
+        },
+        {
+          "name": "round_bet",
+          "writable": true
+        },
+        {
+          "name": "round"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "reveal_round",
+      "discriminator": [
+        146,
+        249,
+        2,
+        210,
+        169,
+        145,
+        120,
+        6
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "round",
+          "writable": true
+        },
+        {
+          "name": "chain",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "server_seed",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "settle_round_bet",
+      "discriminator": [
+        33,
+        93,
+        44,
+        224,
+        115,
+        158,
+        237,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "cranker",
+          "signer": true
+        },
+        {
+          "name": "round_bet",
+          "writable": true
+        },
+        {
+          "name": "round",
+          "writable": true
+        },
+        {
+          "name": "player",
+          "writable": true
+        },
+        {
+          "name": "player_state",
+          "writable": true
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund_round_bet",
+      "discriminator": [
+        111,
+        54,
+        17,
+        100,
+        239,
+        127,
+        63,
+        138
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "round_bet",
+          "writable": true
+        },
+        {
+          "name": "round"
+        },
+        {
+          "name": "house",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_round",
+      "discriminator": [
+        149,
+        14,
+        81,
+        88,
+        230,
+        226,
+        234,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "house"
+        },
+        {
+          "name": "round",
+          "writable": true
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "House",
+      "discriminator": [
+        21,
+        145,
+        94,
+        109,
+        254,
+        199,
+        210,
+        151
+      ]
+    },
+    {
+      "name": "InstantBet",
+      "discriminator": [
+        204,
+        86,
+        255,
+        226,
+        114,
+        159,
+        56,
+        147
+      ]
+    },
+    {
+      "name": "PlayerState",
+      "discriminator": [
+        56,
+        3,
+        60,
+        86,
+        174,
+        16,
+        244,
+        195
+      ]
+    },
+    {
+      "name": "Round",
+      "discriminator": [
+        87,
+        127,
+        165,
+        51,
+        73,
+        78,
+        116,
+        174
+      ]
+    },
+    {
+      "name": "RoundBet",
+      "discriminator": [
+        94,
+        161,
+        115,
+        147,
+        160,
+        65,
+        219,
+        179
+      ]
+    },
+    {
+      "name": "SeedChain",
+      "discriminator": [
+        29,
+        42,
+        0,
+        107,
+        140,
+        244,
+        78,
+        47
+      ]
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        141,
+        169,
+        223,
+        233,
+        161,
+        75,
+        111,
+        255
+      ],
+      "name": "CashedOut"
+    },
+    {
+      "discriminator": [
+        251,
+        172,
+        193,
+        185,
+        62,
+        118,
+        22,
+        112
+      ],
+      "name": "ChainCommitted"
+    },
+    {
+      "discriminator": [
+        145,
+        148,
+        229,
+        202,
+        209,
+        190,
+        16,
+        28
+      ],
+      "name": "CrashStarted"
+    },
+    {
+      "discriminator": [
+        130,
+        240,
+        169,
+        217,
+        62,
+        166,
+        217,
+        242
+      ],
+      "name": "InstantBetPlaced"
+    },
+    {
+      "discriminator": [
+        147,
+        52,
+        1,
+        152,
+        83,
+        144,
+        104,
+        209
+      ],
+      "name": "InstantBetSettled"
+    },
+    {
+      "discriminator": [
+        16,
+        85,
+        206,
+        52,
+        121,
+        114,
+        165,
+        141
+      ],
+      "name": "RoundBetPlaced"
+    },
+    {
+      "discriminator": [
+        108,
+        16,
+        70,
+        196,
+        79,
+        81,
+        166,
+        85
+      ],
+      "name": "RoundBetSettled"
+    },
+    {
+      "discriminator": [
+        99,
+        173,
+        228,
+        72,
+        142,
+        57,
+        109,
+        178
+      ],
+      "name": "RoundOpened"
+    },
+    {
+      "discriminator": [
+        99,
+        213,
+        118,
+        5,
+        55,
+        211,
+        57,
+        71
+      ],
+      "name": "RoundRevealed"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NotAdmin",
+      "msg": "Only the admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "NotOperator",
+      "msg": "Only the operator can do this"
+    },
+    {
+      "code": 6002,
+      "name": "Paused",
+      "msg": "The house is paused"
+    },
+    {
+      "code": 6003,
+      "name": "BadConfig",
+      "msg": "Invalid configuration value"
+    },
+    {
+      "code": 6004,
+      "name": "BadAmount",
+      "msg": "Bet amount outside the allowed range"
+    },
+    {
+      "code": 6005,
+      "name": "BadParams",
+      "msg": "Invalid game parameters"
+    },
+    {
+      "code": 6006,
+      "name": "PayoutTooLarge",
+      "msg": "Potential payout exceeds the house limit"
+    },
+    {
+      "code": 6007,
+      "name": "InsufficientLiquidity",
+      "msg": "Vault cannot cover this bet right now"
+    },
+    {
+      "code": 6008,
+      "name": "SelfExcluded",
+      "msg": "Player is self-excluded"
+    },
+    {
+      "code": 6009,
+      "name": "BadSeed",
+      "msg": "Server seed does not match the commitment"
+    },
+    {
+      "code": 6010,
+      "name": "OutOfOrder",
+      "msg": "Seeds must be revealed in order"
+    },
+    {
+      "code": 6011,
+      "name": "ChainExhausted",
+      "msg": "Seed chain exhausted; operator must commit a new chain"
+    },
+    {
+      "code": 6012,
+      "name": "ChainBusy",
+      "msg": "Chain still has unrevealed seeds"
+    },
+    {
+      "code": 6013,
+      "name": "NotPending",
+      "msg": "Bet is not pending"
+    },
+    {
+      "code": 6014,
+      "name": "TooEarly",
+      "msg": "Too early"
+    },
+    {
+      "code": 6015,
+      "name": "BadRoundState",
+      "msg": "Round is not in the right state"
+    },
+    {
+      "code": 6016,
+      "name": "BettingClosed",
+      "msg": "Betting for this round is closed"
+    },
+    {
+      "code": 6017,
+      "name": "WrongGame",
+      "msg": "Wrong game for this instruction"
+    },
+    {
+      "code": 6018,
+      "name": "RoundHasBets",
+      "msg": "Round still has unsettled bets"
+    },
+    {
+      "code": 6019,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "CashedOut",
+      "type": {
+        "fields": [
+          {
+            "name": "round_bet",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "cashout_x100",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "ChainCommitted",
+      "type": {
+        "fields": [
+          {
+            "name": "stream",
+            "type": "u8"
+          },
+          {
+            "name": "chain_id",
+            "type": "u32"
+          },
+          {
+            "name": "commit",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "start_index",
+            "type": "u64"
+          },
+          {
+            "name": "len",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CrashStarted",
+      "type": {
+        "fields": [
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "start_slot",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "House",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "operator",
+            "docs": [
+              "Key that runs rounds (the house service). Seeds can be revealed by anyone."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_payout_bps",
+            "docs": [
+              "Max potential payout of a single bet, as bps of free vault balance."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "min_bet",
+            "type": "u64"
+          },
+          {
+            "name": "max_bet",
+            "type": "u64"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "reserved",
+            "docs": [
+              "Sum of max payouts of all unsettled bets."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crash_betting_secs",
+            "type": "u32"
+          },
+          {
+            "name": "colour_betting_secs",
+            "type": "u32"
+          },
+          {
+            "name": "bet_timeout_slots",
+            "docs": [
+              "After this many slots an unsettled instant bet can be refunded."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "round_timeout_secs",
+            "docs": [
+              "After this many seconds past betting close an unrevealed round bet can be refunded."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "crash_round_id",
+            "type": "u64"
+          },
+          {
+            "name": "colour_round_id",
+            "type": "u64"
+          },
+          {
+            "name": "total_bets",
+            "type": "u64"
+          },
+          {
+            "name": "total_wagered",
+            "type": "u64"
+          },
+          {
+            "name": "total_paid",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HouseConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "operator",
+            "type": "pubkey"
+          },
+          {
+            "name": "edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_payout_bps",
+            "type": "u16"
+          },
+          {
+            "name": "min_bet",
+            "type": "u64"
+          },
+          {
+            "name": "max_bet",
+            "type": "u64"
+          },
+          {
+            "name": "crash_betting_secs",
+            "type": "u32"
+          },
+          {
+            "name": "colour_betting_secs",
+            "type": "u32"
+          },
+          {
+            "name": "bet_timeout_slots",
+            "type": "u64"
+          },
+          {
+            "name": "round_timeout_secs",
+            "type": "u32"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InstantBet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "param_a",
+            "docs": [
+              "Dice: chance bps | Limbo: target x100 | Plinko: risk | Mines: mine count"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "param_b",
+            "docs": [
+              "Dice: 1 = roll over | Mines: picked tile bitmask"
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "max_payout",
+            "type": "u64"
+          },
+          {
+            "name": "edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "client_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "seed_index",
+            "type": "u64"
+          },
+          {
+            "name": "placed_slot",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InstantBetPlaced",
+      "type": {
+        "fields": [
+          {
+            "name": "bet",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "param_a",
+            "type": "u32"
+          },
+          {
+            "name": "param_b",
+            "type": "u32"
+          },
+          {
+            "name": "seed_index",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "InstantBetSettled",
+      "type": {
+        "fields": [
+          {
+            "name": "bet",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "param_a",
+            "type": "u32"
+          },
+          {
+            "name": "param_b",
+            "type": "u32"
+          },
+          {
+            "docs": [
+              "Dice: roll | Limbo: result x100 | Plinko: slot | Mines: mine bitmask"
+            ],
+            "name": "outcome",
+            "type": "u64"
+          },
+          {
+            "name": "server_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "client_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "seed_index",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PlayerState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "bets",
+            "type": "u64"
+          },
+          {
+            "name": "wins",
+            "type": "u64"
+          },
+          {
+            "name": "wagered",
+            "type": "u64"
+          },
+          {
+            "name": "paid_out",
+            "type": "u64"
+          },
+          {
+            "name": "best_mult_x100",
+            "type": "u64"
+          },
+          {
+            "name": "excluded_until",
+            "docs": [
+              "Self-exclusion: no new bets before this unix time."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Round",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "seed_index",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "open_ts",
+            "type": "i64"
+          },
+          {
+            "name": "lock_ts",
+            "type": "i64"
+          },
+          {
+            "name": "start_slot",
+            "type": "u64"
+          },
+          {
+            "name": "result",
+            "docs": [
+              "Crash: crash point x100 | Colour: number 0-9"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "server_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bets",
+            "type": "u32"
+          },
+          {
+            "name": "settled",
+            "type": "u32"
+          },
+          {
+            "name": "pool",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundBet",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "max_payout",
+            "type": "u64"
+          },
+          {
+            "name": "edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "selection",
+            "docs": [
+              "Colour selection (see games.rs); 0 for crash."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "auto_cashout_x100",
+            "docs": [
+              "Crash auto cash-out target x100."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "cashout_x100",
+            "docs": [
+              "Crash manual cash-out multiplier x100 (0 = none)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RoundBetPlaced",
+      "type": {
+        "fields": [
+          {
+            "name": "round_bet",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "selection",
+            "type": "u8"
+          },
+          {
+            "name": "auto_cashout_x100",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RoundBetSettled",
+      "type": {
+        "fields": [
+          {
+            "name": "round_bet",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "refunded",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RoundOpened",
+      "type": {
+        "fields": [
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "seed_index",
+            "type": "u64"
+          },
+          {
+            "name": "commit",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "lock_ts",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "RoundRevealed",
+      "type": {
+        "fields": [
+          {
+            "name": "round",
+            "type": "pubkey"
+          },
+          {
+            "name": "game",
+            "type": "u8"
+          },
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "result",
+            "type": "u64"
+          },
+          {
+            "name": "server_seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "SeedChain",
+      "docs": [
+        "Provably-fair commitment. The operator commits `last_hash = sha256(s1)`;",
+        "seed `s_k` is valid iff `sha256(s_k) == last_hash`, after which",
+        "`last_hash = s_k`. Seeds are bound to bets/rounds by index at creation time."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stream",
+            "type": "u8"
+          },
+          {
+            "name": "chain_id",
+            "type": "u32"
+          },
+          {
+            "name": "last_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "commit",
+            "docs": [
+              "Initial commitment of the current chain (published for verification)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "start_index",
+            "docs": [
+              "First global index covered by the current chain."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "len",
+            "docs": [
+              "Number of seeds in the current chain."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "next_index",
+            "docs": [
+              "Next index to hand out."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "revealed_index",
+            "docs": [
+              "Number of seeds revealed so far (== index of the next seed to reveal)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

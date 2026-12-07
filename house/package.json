@@ -1,0 +1,25 @@
+{
+  "name": "solplay-house",
+  "version": "0.1.0",
+  "private": true,
+  "description": "House service for SolPlay: commits seed chains, runs Crash/Colour rounds, settles bets. Devnet only.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p .",
+    "setup": "ts-node src/setup.ts",
+    "start": "ts-node src/crank.ts",
+    "fund": "ts-node src/fund.ts",
+    "test": "ts-node src/fairness.test.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@noble/hashes": "^1.8.0",
+    "@solana/web3.js": "^1.98.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.3"
+  }
+}
