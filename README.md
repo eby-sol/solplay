@@ -60,19 +60,27 @@ takes any 32-byte hash.
 
 ### 1. Prerequisites
 
-- Rust, [Solana CLI](https://solana.com/docs/intro/installation) and Anchor 0.32.x (`avm install 0.32.1`)
-- Node 20+
+- Rust (via rustup), Node 20+
+- **Solana/Agave CLI 4.3 or newer.** Devnet only accepts sBPF v3 programs for new deploys (SIMD-0500), and
+  older tools build the legacy v0 format, which fails with `invalid account data for instruction`:
+  ```bash
+  sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.0/install)"
+  cargo build-sbf --version        # platform-tools v1.57 or newer
+  ```
+- **Anchor CLI 0.32.3:** `avm install 0.32.3 && avm use 0.32.3`
 - A devnet wallet with SOL: `solana config set --url devnet && solana-keygen new && solana airdrop 2`
-  (or use [faucet.solana.com](https://faucet.solana.com)). You need about 5 SOL to deploy and fund the vault.
+  (or use [faucet.solana.com](https://faucet.solana.com)). You need about 6 SOL to deploy and fund the vault.
 
 ### 2. Build and deploy the program
 
 ```bash
 anchor keys sync          # writes YOUR program id into lib.rs and Anchor.toml
-anchor build
+./scripts/build.sh        # builds sBPF v3 + IDL, checks the format, copies the IDL into house/ and app/
 anchor deploy --provider.cluster devnet
-./scripts/copy-idl.sh     # copies the IDL + types into house/ and app/
 ```
+
+Don't use plain `anchor build` here: Anchor 0.32 builds the legacy format by default. If a deploy fails,
+`solana program close --buffers` returns the SOL held in the half-written buffer.
 
 ### 3. Set up and start the house
 

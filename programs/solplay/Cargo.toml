@@ -21,7 +21,7 @@ custom-panic = []
 anchor-debug = []
 
 [dependencies]
-anchor-lang = "0.32.1"
+anchor-lang = "0.32.3"
 solana-sha256-hasher = "2.3"
 
 [lints.rust]
