@@ -1,0 +1,4 @@
+# Solana's build tools ship an older Rust (1.84 in platform-tools v1.48).
+# Prefer dependency versions whose declared rust-version is <= ours.
+[resolver]
+incompatible-rust-versions = "fallback"

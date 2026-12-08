@@ -3,6 +3,7 @@ name = "solplay"
 version = "0.1.0"
 description = "Provably-fair multi-game program for Solana devnet"
 edition = "2021"
+rust-version = "1.84"
 
 [lib]
 crate-type = ["cdylib", "lib"]
