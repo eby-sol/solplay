@@ -1,10 +1,14 @@
 import { BN } from "@coral-xyz/anchor";
 import type { SolplayProgram } from "./common";
-import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { HashChain } from "./chains";
 import { CHAIN_LEN, log, pdas } from "./common";
 
 export const bn = (v: bigint | number) => new BN(v.toString());
+
+/** Priority fee (micro-lamports per CU) so devnet doesn't drop house transactions. */
+const PRIORITY = Number(process.env.PRIORITY_FEE ?? 50_000);
+export const priority = () => [ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY })];
 export const big = (v: BN | number) => BigInt(v.toString());
 
 export function errName(e: unknown): string {
@@ -40,6 +44,7 @@ export async function ensureChain(program: SolplayProgram, operator: Keypair, st
     .commitChain(Array.from(fresh.commit), bn(CHAIN_LEN))
     .accountsStrict({ operator: operator.publicKey, house: pdas.house(), chain: chainPk })
     .signers([operator])
+    .preInstructions(priority())
     .rpc();
   log("chain", `stream ${stream}: committed chain #${chainId + 1} (${CHAIN_LEN} seeds)`);
   return fresh;
@@ -48,7 +53,7 @@ export async function ensureChain(program: SolplayProgram, operator: Keypair, st
 /** Send instructions in groups so one tx doesn't exceed size/compute limits. */
 export async function sendBatched(program: SolplayProgram, ixs: TransactionInstruction[], perTx = 4) {
   for (let i = 0; i < ixs.length; i += perTx) {
-    const tx = new Transaction().add(...ixs.slice(i, i + perTx));
+    const tx = new Transaction().add(...priority(), ...ixs.slice(i, i + perTx));
     await program.provider.sendAndConfirm!(tx, []);
   }
 }

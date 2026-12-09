@@ -4,6 +4,7 @@ import { Buffer } from "buffer";
 import { AnchorProvider, BN, EventParser, Program } from "@coral-xyz/anchor";
 import { useAnchorWallet, useConnection, useWallet } from "@solana/wallet-adapter-react";
 import {
+  ComputeBudgetProgram,
   Keypair,
   LAMPORTS_PER_SOL,
   PublicKey,
@@ -86,20 +87,52 @@ export async function eventsFor(program: SolplayProgram, address: PublicKey, lim
   return out;
 }
 
-/** Hook that sends a list of instructions with the connected wallet. */
+/** Small priority fee so devnet validators don't drop our transactions. */
+export const PRIORITY_MICRO_LAMPORTS = Number(process.env.NEXT_PUBLIC_PRIORITY_FEE ?? 50_000);
+
+/**
+ * Hook that sends instructions with the connected wallet.
+ * The wallet only signs; we broadcast through our own RPC and rebroadcast
+ * until the transaction lands, because wallet RPCs often drop devnet txs.
+ */
 export function useSender() {
   const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, sendTransaction, signTransaction } = useWallet();
   return async (ixs: TransactionInstruction[]) => {
     if (!publicKey) throw new Error("Connect a wallet first");
-    const tx = new Transaction().add(...ixs);
+    const tx = new Transaction().add(
+      ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 }),
+      ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICRO_LAMPORTS }),
+      ...ixs,
+    );
     const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
     tx.recentBlockhash = blockhash;
     tx.feePayer = publicKey;
-    const sig = await sendTransaction(tx, connection);
-    const res = await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
-    if (res.value.err) throw new Error("Transaction failed: " + JSON.stringify(res.value.err));
-    return sig;
+
+    if (!signTransaction) {
+      const sig = await sendTransaction(tx, connection);
+      const res = await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      if (res.value.err) throw new Error("Transaction failed: " + JSON.stringify(res.value.err));
+      return sig;
+    }
+
+    const signed = await signTransaction(tx);
+    const raw = signed.serialize();
+    const sig = await connection.sendRawTransaction(raw, { skipPreflight: false, maxRetries: 0 });
+    let lastSend = Date.now();
+    for (;;) {
+      const st = (await connection.getSignatureStatuses([sig])).value[0];
+      if (st?.err) throw new Error("Transaction failed: " + JSON.stringify(st.err));
+      if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return sig;
+      if ((await connection.getBlockHeight("confirmed")) > lastValidBlockHeight) {
+        throw new Error("block height exceeded");
+      }
+      if (Date.now() - lastSend > 2000) {
+        connection.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => {});
+        lastSend = Date.now();
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
   };
 }
 
@@ -118,6 +151,7 @@ export function friendlyError(e: unknown): string {
   const msg = String((e as Error)?.message ?? e);
   const known: [RegExp, string][] = [
     [/User rejected/i, "You cancelled the transaction."],
+    [/block height exceeded|has expired/i, "The network didn't confirm the transaction in time, so it was dropped and no SOL was taken. Please try again."],
     [/429|rate limit/i, "The devnet RPC is rate-limiting requests. Wait a few seconds and try again, or set a dedicated RPC (NEXT_PUBLIC_RPC_URL)."],
     [/BettingClosed/, "Betting for this round just closed. Your bet goes in next round."],
     [/PayoutTooLarge/, "That bet could win more than the house can cover. Lower the amount or the target."],

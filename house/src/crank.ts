@@ -5,7 +5,7 @@ import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { HashChain } from "./chains";
 import { assertNotMainnet, loadKeypair, log, makeProgram, pdas, sleep } from "./common";
 import { crashPointX100, crashSlotsToReach, GAME, roundHash, STREAM } from "./fairness";
-import { big, bn, ensureChain, errName, isErr, sendBatched, settleRoundBetIx } from "./onchain";
+import { big, bn, ensureChain, errName, isErr, priority, sendBatched, settleRoundBetIx } from "./onchain";
 
 const ROUND_OPEN = 0;
 const ROUND_RUNNING = 1;
@@ -100,6 +100,7 @@ class House {
               round: roundPk,
               systemProgram: SystemProgram.programId,
             })
+            .preInstructions(priority())
             .rpc();
           round = await this.program.account.round.fetch(roundPk);
           log(name, `round #${id} open, betting until ${new Date(Number(round.lockTs) * 1000).toISOString().slice(11, 19)}`);
@@ -112,6 +113,7 @@ class House {
             this.program.methods
               .startCrash()
               .accountsStrict({ operator: this.operator.publicKey, house: pdas.house(), round: roundPk })
+              .preInstructions(priority())
               .rpc(),
           );
           round = await this.program.account.round.fetch(roundPk);
@@ -136,6 +138,7 @@ class House {
           this.program.methods
             .revealRound(Array.from(seed))
             .accountsStrict({ cranker: this.operator.publicKey, round: roundPk, chain: pdas.chain(stream) })
+            .preInstructions(priority())
             .rpc(),
         );
         round = await this.program.account.round.fetch(roundPk);
@@ -170,6 +173,7 @@ class House {
       await this.program.methods
         .closeRound()
         .accountsStrict({ operator: this.operator.publicKey, house: pdas.house(), round: roundPk })
+        .preInstructions(priority())
         .rpc();
     } catch (e) {
       log(name, `could not close round #${round.id}:`, errName(e).slice(0, 120));

@@ -3,7 +3,7 @@
 import fs from "fs";
 import { Keypair, LAMPORTS_PER_SOL, SystemProgram, Transaction } from "@solana/web3.js";
 import { assertNotMainnet, loadKeypair, log, makeProgram, pdas } from "./common";
-import { bn, ensureChain } from "./onchain";
+import { bn, ensureChain, priority } from "./onchain";
 import { STREAM } from "./fairness";
 
 const env = (k: string, d: number) => Number(process.env[k] ?? d);
@@ -58,6 +58,7 @@ async function main() {
         vault: pdas.vault(),
         systemProgram: SystemProgram.programId,
       })
+      .preInstructions(priority())
       .rpc();
     log("setup", `house initialised, vault funded with ${funding / LAMPORTS_PER_SOL} SOL`);
   } else {
@@ -70,6 +71,7 @@ async function main() {
       await program.methods
         .initChain(stream)
         .accountsStrict({ admin: admin.publicKey, house: housePk, chain: chainPk, systemProgram: SystemProgram.programId })
+        .preInstructions(priority())
         .rpc();
       log("setup", `chain account for stream ${stream} created`);
     }
