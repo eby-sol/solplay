@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Build SolPlay for devnet.
 #
-# Devnet only accepts sBPF v3 programs for new deploys (SIMD-0500). Anchor 0.32
-# still builds the old v0 format by default and its IDL step rejects --arch, so
-# the program and the IDL are built separately, then the output is checked.
+# Devnet only accepts sBPF v3 programs for new deploys (SIMD-0500).
+# Anchor 0.32.3 passes --arch v3 itself but defaults to platform-tools v1.51.1,
+# which predates full v3 support (v1.53+), so we pick the tools version here.
+# The program and IDL are built separately, then the ELF format is checked.
 #
-# Needs: Solana/Agave CLI 4.3+ (platform-tools 1.57) and Anchor CLI 0.32.3.
+# Needs: Solana/Agave CLI 4.3+ and Anchor CLI 0.32.3.
+# Override the tools version with: TOOLS_VERSION=v1.58 ./scripts/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "==> Building program (sBPF v3)"
-anchor build --no-idl -- --arch v3
+TOOLS_VERSION="${TOOLS_VERSION:-v1.57}"
+echo "==> Building program (sBPF v3, platform-tools $TOOLS_VERSION)"
+anchor build --no-idl --arch v3 --tools-version "$TOOLS_VERSION"
 
 echo "==> Building IDL"
 mkdir -p target/idl target/types
