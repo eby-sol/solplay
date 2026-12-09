@@ -50,10 +50,22 @@ export async function ensureChain(program: SolplayProgram, operator: Keypair, st
   return fresh;
 }
 
-/** Send instructions in groups so one tx doesn't exceed size/compute limits. */
-export async function sendBatched(program: SolplayProgram, ixs: TransactionInstruction[], perTx = 4) {
+/** Full program logs from a failed send, for the house log. */
+export function errLogs(e: unknown): string {
+  const any = e as { logs?: string[]; transactionLogs?: string[] };
+  const logs = any?.logs ?? any?.transactionLogs ?? [];
+  return logs.filter((l) => !l.startsWith("Program data:")).slice(-12).join(" | ");
+}
+
+/** Send instructions in small groups, each with an explicit compute limit and priority fee. */
+export async function sendBatched(program: SolplayProgram, ixs: TransactionInstruction[], perTx = 1) {
   for (let i = 0; i < ixs.length; i += perTx) {
-    const tx = new Transaction().add(...priority(), ...ixs.slice(i, i + perTx));
+    const group = ixs.slice(i, i + perTx);
+    const tx = new Transaction().add(
+      ComputeBudgetProgram.setComputeUnitLimit({ units: Math.min(1_400_000, 100_000 * group.length + 50_000) }),
+      ...priority(),
+      ...group,
+    );
     await program.provider.sendAndConfirm!(tx, []);
   }
 }

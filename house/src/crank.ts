@@ -5,7 +5,7 @@ import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { HashChain } from "./chains";
 import { assertNotMainnet, loadKeypair, log, makeProgram, pdas, sleep } from "./common";
 import { crashPointX100, crashSlotsToReach, GAME, roundHash, STREAM } from "./fairness";
-import { big, bn, ensureChain, errName, isErr, priority, sendBatched, settleRoundBetIx } from "./onchain";
+import { big, bn, ensureChain, errLogs, errName, isErr, priority, sendBatched, settleRoundBetIx } from "./onchain";
 
 const ROUND_OPEN = 0;
 const ROUND_RUNNING = 1;
@@ -55,7 +55,8 @@ class House {
             idx++;
           }
           if (ixs.length) {
-            await sendBatched(this.program, ixs, 4);
+            // One bet per transaction: seeds must be revealed in order anyway.
+            await sendBatched(this.program, ixs, 1);
             log("instant", `settled ${ixs.length} bet(s), next seed #${idx}`);
             continue;
           }
@@ -63,7 +64,7 @@ class House {
           await this.chain(STREAM.INSTANT); // rotates the chain when it runs out
         }
       } catch (e) {
-        log("instant", "error:", errName(e).slice(0, 300));
+        log("instant", "error:", errName(e).slice(0, 300), errLogs(e));
         await sleep(isErr(e, "429") ? 10_000 : 2000);
       }
       await sleep(1500);
@@ -146,7 +147,7 @@ class House {
         await this.finishRound(roundPk, round, name);
         await sleep(game === GAME.CRASH ? 3000 : 2000);
       } catch (e) {
-        log(name, "error:", errName(e).slice(0, 300));
+        log(name, "error:", errName(e).slice(0, 300), errLogs(e));
         await sleep(3000);
       }
     }
@@ -162,7 +163,7 @@ class House {
         const ixs = await Promise.all(
           bets.map((b: any) => settleRoundBetIx(this.program, this.operator.publicKey, b.publicKey, b.account)),
         );
-        await sendBatched(this.program, ixs, 5);
+        await sendBatched(this.program, ixs, 2);
         log(name, `settled ${bets.length} bet(s) for round #${round.id}`);
       }
       const fresh: any = await this.program.account.round.fetch(roundPk);
