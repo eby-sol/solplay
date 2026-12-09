@@ -69,7 +69,7 @@ export default function ColourPage() {
 
   const now = nowChain();
   const secsLeft = round ? Math.max(0, round.lockTs - now) : 0;
-  const open = round?.status === 0 && secsLeft > 1.5;
+  const open = round?.status === 0 && secsLeft > 4; // time for wallet approval
 
   const place = async () => {
     if (!publicKey || !round) return;

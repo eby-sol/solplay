@@ -9,7 +9,8 @@
     "setup": "ts-node src/setup.ts",
     "start": "ts-node src/crank.ts",
     "fund": "ts-node src/fund.ts",
-    "test": "ts-node src/fairness.test.ts"
+    "test": "ts-node src/fairness.test.ts",
+    "config": "ts-node src/config.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.32.1",

@@ -43,8 +43,8 @@ async function main() {
       maxPayoutBps: env("MAX_PAYOUT_BPS", 500), // 5% of free vault per bet
       minBet: bn(env("MIN_BET_LAMPORTS", 1_000_000)), // 0.001 SOL
       maxBet: bn(env("MAX_BET_LAMPORTS", 1_000_000_000)), // 1 SOL
-      crashBettingSecs: env("CRASH_BETTING_SECS", 8),
-      colourBettingSecs: env("COLOUR_BETTING_SECS", 30),
+      crashBettingSecs: env("CRASH_BETTING_SECS", 15),
+      colourBettingSecs: env("COLOUR_BETTING_SECS", 40),
       betTimeoutSlots: bn(env("BET_TIMEOUT_SLOTS", 1500)),
       roundTimeoutSecs: env("ROUND_TIMEOUT_SECS", 600),
       paused: false,

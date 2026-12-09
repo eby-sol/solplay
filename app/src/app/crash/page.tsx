@@ -75,7 +75,8 @@ export default function CrashPage() {
   // ---- live numbers
   const now = nowChain();
   const secsLeft = round ? Math.max(0, round.lockTs - now) : 0;
-  const bettingOpen = round?.status === 0 && secsLeft > 1;
+  // leave time for wallet approval + confirmation before the on-chain cutoff
+  const bettingOpen = round?.status === 0 && secsLeft > 3;
   const elapsedSlots = running ? Math.max(0, nowSlot() - round!.startSlot) : 0;
   const liveMult = running ? Math.min(1000, Math.pow(1.03, elapsedSlots)) : 1;
   const crashed = round?.status === 2;
@@ -181,7 +182,7 @@ export default function CrashPage() {
           {running && myOpen && !myCashed && liveMult * 100 < Number(myOpen.auto) ? (
             <PlayButton className="secondary" phase={phase} label={`Cash out ${(Number(myOpen.amount) * liveMult / 1e9).toFixed(4)} SOL`} onClick={cashOut} />
           ) : (
-            <PlayButton phase={phase} label={bettingOpen ? "Place bet" : "Betting opens next round"} disabled={!bettingOpen} onClick={placeBet} />
+            <PlayButton phase={phase} label={bettingOpen ? `Place bet (${Math.floor(secsLeft - 3)}s)` : "Betting opens next round"} disabled={!bettingOpen} onClick={placeBet} />
           )}
           {error && <div className="error" role="alert">{error}</div>}
           {mine.length > 0 && (

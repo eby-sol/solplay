@@ -95,6 +95,9 @@ npm start                 # settles bets, runs Crash and Colour rounds
 `house/data/` holds the secret seed chains. Back it up and never commit it. If it's lost, pending bets
 can only be refunded. Top up the vault any time with `npm run fund -- 2`.
 
+Change settings on the live house without redeploying, e.g. longer betting windows or a pause:
+`CRASH_BETTING_SECS=15 COLOUR_BETTING_SECS=40 npm run config` or `PAUSED=true npm run config`.
+
 Setup options (env vars): `EDGE_BPS`, `MAX_PAYOUT_BPS`, `MIN_BET_LAMPORTS`, `MAX_BET_LAMPORTS`,
 `CRASH_BETTING_SECS`, `COLOUR_BETTING_SECS`, `BET_TIMEOUT_SLOTS`, `ROUND_TIMEOUT_SECS`, `INITIAL_FUNDING_SOL`, `CHAIN_LEN`.
 

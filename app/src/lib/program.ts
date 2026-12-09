@@ -147,13 +147,28 @@ export async function playerPrelude(program: SolplayProgram, owner: PublicKey) {
   return { ixs: [ix], nonce: 0n, state: null };
 }
 
+const PROGRAM_ERRORS: Record<number, string> = Object.fromEntries(
+  (idl.errors ?? []).map((er: { code: number; name: string }) => [er.code, er.name]),
+);
+
 export function friendlyError(e: unknown): string {
-  const msg = String((e as Error)?.message ?? e);
+  let msg = String((e as Error)?.message ?? e);
+  // {"InstructionError":[3,{"Custom":6016}]} -> program error name, e.g. BettingClosed
+  const custom = msg.match(/"Custom":\s*(\d+)/) ?? msg.match(/custom program error: 0x([0-9a-f]+)/i);
+  if (custom) {
+    const code = custom[0].includes("0x") ? parseInt(custom[1], 16) : Number(custom[1]);
+    if (PROGRAM_ERRORS[code]) msg = PROGRAM_ERRORS[code];
+  }
   const known: [RegExp, string][] = [
     [/User rejected/i, "You cancelled the transaction."],
     [/block height exceeded|has expired/i, "The network didn't confirm the transaction in time, so it was dropped and no SOL was taken. Please try again."],
     [/429|rate limit/i, "The devnet RPC is rate-limiting requests. Wait a few seconds and try again, or set a dedicated RPC (NEXT_PUBLIC_RPC_URL)."],
-    [/BettingClosed/, "Betting for this round just closed. Your bet goes in next round."],
+    [/BettingClosed/, "Betting closed before your bet landed, so nothing was taken. Bet earlier in the next round's countdown."],
+    [/BadRoundState/, "This round has already moved on. Wait for the next one."],
+    [/NotPending/, "This bet was already settled or cashed out."],
+    [/TooEarly/, "Too early for that. Wait a moment and try again."],
+    [/BadParams/, "Those bet settings aren't allowed. Check the target or selection."],
+    [/Paused/, "The house is paused right now."],
     [/PayoutTooLarge/, "That bet could win more than the house can cover. Lower the amount or the target."],
     [/InsufficientLiquidity/, "The house vault is low right now. Try a smaller bet."],
     [/BadAmount/, "Bet amount is outside the allowed range."],
