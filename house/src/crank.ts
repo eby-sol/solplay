@@ -201,13 +201,27 @@ class House {
   }
 }
 
+// A stray RPC error (e.g. HTTP 429) must not take the whole service down.
+process.on("unhandledRejection", (e) => log("house", "unhandled:", errName(e).slice(0, 200)));
+
 async function main() {
   const operator = loadKeypair(process.env.OPERATOR_KEYPAIR ?? "./operator.json");
   const { connection, program } = makeProgram(operator);
   await assertNotMainnet(connection);
   log("house", `operator ${operator.publicKey.toBase58()} | program ${program.programId.toBase58()}`);
   const house = new House(program, operator);
-  for (const s of [STREAM.INSTANT, STREAM.CRASH, STREAM.COLOUR]) await house.chain(s);
+  for (const s of [STREAM.INSTANT, STREAM.CRASH, STREAM.COLOUR]) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await house.chain(s);
+        break;
+      } catch (e) {
+        if (attempt >= 10) throw e;
+        log("house", `startup: stream ${s} not ready (${errName(e).slice(0, 80)}), retrying`);
+        await sleep(3000 * attempt);
+      }
+    }
+  }
   await Promise.all([house.instantLoop(), house.roundLoop(GAME.CRASH), house.roundLoop(GAME.COLOUR)]);
 }
 
