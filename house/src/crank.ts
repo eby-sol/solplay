@@ -64,9 +64,9 @@ class House {
         }
       } catch (e) {
         log("instant", "error:", errName(e).slice(0, 300));
-        await sleep(2000);
+        await sleep(isErr(e, "429") ? 10_000 : 2000);
       }
-      await sleep(700);
+      await sleep(1500);
     }
   }
 
@@ -123,7 +123,12 @@ class House {
         if (game === GAME.CRASH && round.status === ROUND_RUNNING) {
           const crash = crashPointX100(roundHash(seed, roundPk.toBytes()), round.edgeBps);
           const target = Number(round.startSlot) + crashSlotsToReach(crash);
-          while ((await this.program.provider.connection.getSlot("processed")) < target) await sleep(150);
+          // Sleep most of the way (slots are ~400ms), then check a few times near the end.
+          for (;;) {
+            const slot = await this.program.provider.connection.getSlot("processed");
+            if (slot >= target) break;
+            await sleep(Math.max(400, (target - slot) * 400 - 800));
+          }
           log(name, `round #${round.id} crashed at ${(Number(crash) / 100).toFixed(2)}x`);
         }
 
@@ -177,7 +182,7 @@ class House {
       const slot = await conn.getSlot("confirmed");
       const chainTime = (await conn.getBlockTime(slot)) ?? Math.floor(Date.now() / 1000);
       if (chainTime >= unixTs) return;
-      await sleep(Math.min(1000, (unixTs - chainTime) * 1000));
+      await sleep(Math.min(3000, Math.max(500, (unixTs - chainTime) * 1000)));
     }
   }
 
@@ -187,7 +192,7 @@ class House {
         return await fn();
       } catch (e) {
         if (isErr(e, "TooEarly") && i < 60) {
-          await sleep(400);
+          await sleep(800);
           continue;
         }
         throw e;

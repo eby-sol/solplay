@@ -110,6 +110,10 @@ npm run build                # static site in app/out — host on Vercel, Netlif
 
 Switch your wallet (Phantom, Solflare, Backpack) to devnet before connecting.
 
+**Use a dedicated devnet RPC.** The public `api.devnet.solana.com` rate-limits hard (HTTP 429), and the
+site and house service together exceed it quickly. A free key from Helius, QuickNode or Triton works:
+set `RPC_URL` in `house/.env` and `NEXT_PUBLIC_RPC_URL` in `app/.env.local`, then restart both.
+
 ## Tests
 
 ```bash

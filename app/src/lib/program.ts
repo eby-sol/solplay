@@ -118,6 +118,7 @@ export function friendlyError(e: unknown): string {
   const msg = String((e as Error)?.message ?? e);
   const known: [RegExp, string][] = [
     [/User rejected/i, "You cancelled the transaction."],
+    [/429|rate limit/i, "The devnet RPC is rate-limiting requests. Wait a few seconds and try again, or set a dedicated RPC (NEXT_PUBLIC_RPC_URL)."],
     [/BettingClosed/, "Betting for this round just closed. Your bet goes in next round."],
     [/PayoutTooLarge/, "That bet could win more than the house can cover. Lower the amount or the target."],
     [/InsufficientLiquidity/, "The house vault is low right now. Try a smaller bet."],

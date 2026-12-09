@@ -5,7 +5,7 @@ import { useFrame, useHouse, useLiveRound } from "@/lib/hooks";
 import { big, fmtMult, fmtSol } from "@/lib/program";
 
 function CrashLive() {
-  const { round, nowSlot } = useLiveRound(GAME.CRASH, (h) => big(h.crashRoundId), 1000);
+  const { round, nowSlot } = useLiveRound(GAME.CRASH, (h) => big(h.crashRoundId), 2500);
   useFrame(round?.status === 1);
   if (!round) return <span>Waiting for the house</span>;
   const m = round.status === 1 ? Math.pow(1.03, Math.max(0, nowSlot() - round.startSlot)) : round.status === 2 ? Number(round.result) / 100 : 1;
@@ -18,7 +18,7 @@ function CrashLive() {
 }
 
 function ColourLive() {
-  const { round, lastResult, nowChain } = useLiveRound(GAME.COLOUR, (h) => big(h.colourRoundId), 1500);
+  const { round, lastResult, nowChain } = useLiveRound(GAME.COLOUR, (h) => big(h.colourRoundId), 3000);
   useFrame(round?.status === 0);
   if (!round) return <span>Waiting for the house</span>;
   const left = Math.max(0, round.lockTs - nowChain());

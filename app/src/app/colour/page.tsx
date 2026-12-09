@@ -36,7 +36,7 @@ export default function ColourPage() {
   const { publicKey } = useWallet();
   const { house } = useHouse();
   const edge = house?.edgeBps ?? 100;
-  const { round, lastResult, nowChain } = useLiveRound(GAME.COLOUR, (h) => big(h.colourRoundId), 1000);
+  const { round, lastResult, nowChain } = useLiveRound(GAME.COLOUR, (h) => big(h.colourRoundId), 1500);
   const [amount, setAmount] = useState(0.01);
   const [sel, setSel] = useState<number>(COLOUR.GREEN);
   const [phase, setPhase] = useState("idle");

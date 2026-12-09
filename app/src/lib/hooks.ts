@@ -22,53 +22,69 @@ export interface HouseInfo {
   betTimeoutSlots: number;
 }
 
-/** House config + vault liquidity, refreshed every few seconds. */
-export function useHouse(intervalMs = 5000) {
+/**
+ * House config + vault liquidity. One shared poll for the whole page, so many
+ * components using this hook don't multiply RPC requests (public devnet RPCs
+ * rate-limit hard).
+ */
+const houseStore: {
+  value: HouseInfo | null;
+  missing: boolean;
+  subs: Set<() => void>;
+  timer: ReturnType<typeof setInterval> | null;
+} = { value: null, missing: false, subs: new Set(), timer: null };
+
+async function loadHouse(program: ReturnType<typeof useProgram>) {
+  try {
+    const h = await program.account.house.fetchNullable(pdas.house());
+    if (!h) {
+      houseStore.missing = true;
+    } else {
+      const vault = await program.provider.connection.getBalance(pdas.vault());
+      houseStore.missing = false;
+      houseStore.value = {
+        edgeBps: h.edgeBps,
+        minBet: big(h.minBet),
+        maxBet: big(h.maxBet),
+        maxPayoutBps: h.maxPayoutBps,
+        reserved: big(h.reserved),
+        vaultFree: BigInt(Math.max(0, vault - 890_880)),
+        paused: h.paused,
+        crashRoundId: big(h.crashRoundId),
+        colourRoundId: big(h.colourRoundId),
+        totalBets: big(h.totalBets),
+        totalWagered: big(h.totalWagered),
+        totalPaid: big(h.totalPaid),
+        crashBettingSecs: h.crashBettingSecs,
+        colourBettingSecs: h.colourBettingSecs,
+        betTimeoutSlots: Number(h.betTimeoutSlots),
+      };
+    }
+    houseStore.subs.forEach((f) => f());
+  } catch {
+    /* RPC hiccup: keep last value */
+  }
+}
+
+export function useHouse(_intervalMs?: number) {
   const program = useProgram();
-  const [house, setHouse] = useState<HouseInfo | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [, rerender] = useState(0);
   useEffect(() => {
-    let live = true;
-    const load = async () => {
-      try {
-        const h = await program.account.house.fetchNullable(pdas.house());
-        if (!h) {
-          if (live) setMissing(true);
-          return;
-        }
-        const vault = await program.provider.connection.getBalance(pdas.vault());
-        const rent = 890_880;
-        if (!live) return;
-        setMissing(false);
-        setHouse({
-          edgeBps: h.edgeBps,
-          minBet: big(h.minBet),
-          maxBet: big(h.maxBet),
-          maxPayoutBps: h.maxPayoutBps,
-          reserved: big(h.reserved),
-          vaultFree: BigInt(Math.max(0, vault - rent)),
-          paused: h.paused,
-          crashRoundId: big(h.crashRoundId),
-          colourRoundId: big(h.colourRoundId),
-          totalBets: big(h.totalBets),
-          totalWagered: big(h.totalWagered),
-          totalPaid: big(h.totalPaid),
-          crashBettingSecs: h.crashBettingSecs,
-          colourBettingSecs: h.colourBettingSecs,
-          betTimeoutSlots: Number(h.betTimeoutSlots),
-        });
-      } catch {
-        /* RPC hiccup: keep last value */
+    const sub = () => rerender((n) => n + 1);
+    houseStore.subs.add(sub);
+    if (!houseStore.timer) {
+      loadHouse(program);
+      houseStore.timer = setInterval(() => loadHouse(program), 15_000);
+    }
+    return () => {
+      houseStore.subs.delete(sub);
+      if (houseStore.subs.size === 0 && houseStore.timer) {
+        clearInterval(houseStore.timer);
+        houseStore.timer = null;
       }
     };
-    load();
-    const t = setInterval(load, intervalMs);
-    return () => {
-      live = false;
-      clearInterval(t);
-    };
-  }, [program, intervalMs]);
-  return { house, missing };
+  }, [program]);
+  return { house: houseStore.value, missing: houseStore.missing };
 }
 
 /** Largest payout a single bet may have right now. */
@@ -89,7 +105,7 @@ export function useBalance() {
       connection.getBalance(publicKey).then((b) => live && setLamports(BigInt(b))).catch(() => {});
     load();
     const id = connection.onAccountChange(publicKey, (a) => live && setLamports(BigInt(a.lamports)));
-    const t = setInterval(load, 15000);
+    const t = setInterval(load, 30000);
     return () => {
       live = false;
       clearInterval(t);
@@ -117,7 +133,7 @@ export interface RoundView {
  * Follows the latest round of a game. Polls fast, and also tracks the chain's
  * slot + time so the UI can animate between polls.
  */
-export function useLiveRound(game: number, idOf: (h: any) => bigint, pollMs = 700) {
+export function useLiveRound(game: number, idOf: (h: any) => bigint, pollMs = 1500) {
   const program = useProgram();
   const [round, setRound] = useState<RoundView | null>(null);
   const [slot, setSlot] = useState<{ slot: number; at: number }>({ slot: 0, at: 0 });
@@ -128,32 +144,53 @@ export function useLiveRound(game: number, idOf: (h: any) => bigint, pollMs = 70
   useEffect(() => {
     let live = true;
     const conn = program.provider.connection;
+    let id: bigint | null = null;
+    const toView = (pk: PublicKey, rid: bigint, r: any): RoundView => ({
+      pk,
+      id: rid,
+      status: r.status,
+      lockTs: Number(r.lockTs),
+      startSlot: Number(r.startSlot),
+      result: big(r.result),
+      serverSeed: Uint8Array.from(r.serverSeed),
+      seedIndex: big(r.seedIndex),
+      edgeBps: r.edgeBps,
+      bets: r.bets,
+      pool: big(r.pool),
+    });
     const tick = async () => {
       try {
-        const h = await program.account.house.fetch(pdas.house());
-        const id = idOf(h);
-        if (id === 0n) return;
+        // Only read the house account to (re)discover the current round id.
+        if (id === null) {
+          const h = await program.account.house.fetch(pdas.house());
+          id = idOf(h);
+          if (id === 0n) {
+            id = null;
+            return;
+          }
+        }
         const pk = pdas.round(game, id);
         const [r, s] = await Promise.all([program.account.round.fetchNullable(pk), conn.getSlot("processed")]);
         if (!live) return;
         setSlot({ slot: s, at: performance.now() });
-        if (!r) return; // closed between polls; next round opens momentarily
-        const view: RoundView = {
-          pk,
-          id,
-          status: r.status,
-          lockTs: Number(r.lockTs),
-          startSlot: Number(r.startSlot),
-          result: big(r.result),
-          serverSeed: Uint8Array.from(r.serverSeed),
-          seedIndex: big(r.seedIndex),
-          edgeBps: r.edgeBps,
-          bets: r.bets,
-          pool: big(r.pool),
-        };
-        if (view.status === 2 && lastRevealed.current?.id !== view.id) {
-          lastRevealed.current = view;
-          setLastResult(view);
+        if (!r) {
+          id = null; // closed: look the id up again next tick
+          return;
+        }
+        const view = toView(pk, id, r);
+        if (view.status === 2) {
+          if (lastRevealed.current?.id !== view.id) {
+            lastRevealed.current = view;
+            setLastResult(view);
+          }
+          // the next round may already be open
+          const nextPk = pdas.round(game, id + 1n);
+          const next = await program.account.round.fetchNullable(nextPk);
+          if (next && live) {
+            id = id + 1n;
+            setRound(toView(nextPk, id, next));
+            return;
+          }
         }
         setRound(view);
       } catch {
@@ -170,7 +207,7 @@ export function useLiveRound(game: number, idOf: (h: any) => bigint, pollMs = 70
     tick();
     clockTick();
     const a = setInterval(tick, pollMs);
-    const b = setInterval(clockTick, 4000);
+    const b = setInterval(clockTick, 10_000);
     return () => {
       live = false;
       clearInterval(a);

@@ -34,7 +34,7 @@ export default function CrashPage() {
   const program = useProgram();
   const send = useSender();
   const { publicKey } = useWallet();
-  const { round, lastResult, nowChain, nowSlot } = useLiveRound(GAME.CRASH, (h) => big(h.crashRoundId), 500);
+  const { round, lastResult, nowChain, nowSlot } = useLiveRound(GAME.CRASH, (h) => big(h.crashRoundId), 1000);
   const [amount, setAmount] = useState(0.01);
   const [auto, setAuto] = useState(2);
   const [bets, setBets] = useState<BetRow[]>([]);
@@ -64,7 +64,7 @@ export default function CrashPage() {
   }, [program, round?.pk.toBase58()]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     loadBets();
-    const t = setInterval(loadBets, 2000);
+    const t = setInterval(loadBets, 4000);
     return () => clearInterval(t);
   }, [loadBets]);
 
