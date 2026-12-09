@@ -1,5 +1,5 @@
 "use client";
-import { useBalance, useHouse } from "@/lib/hooks";
+import { maxPayoutNow, useBalance, useHouse } from "@/lib/hooks";
 import { fmtSol, sol } from "@/lib/program";
 
 /** SOL amount input with quick adjust buttons. Value is in SOL (number). */
@@ -43,6 +43,11 @@ export default function BetAmount({
           2×
         </button>
       </div>
+      {house && (
+        <span className="hint" style={{ marginTop: 0 }}>
+          Max win per bet right now: {fmtSol(maxPayoutNow(house) > 0n ? maxPayoutNow(house) : 0n, 3)} SOL
+        </span>
+      )}
     </div>
   );
 }
