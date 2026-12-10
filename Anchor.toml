@@ -8,10 +8,10 @@ skip-lint = false
 
 # Devnet only. There is deliberately no [programs.mainnet] section.
 [programs.localnet]
-solplay = "CeRXXJKFR4CCQtLXiG39hnNh3HQ9NuxKjGYprxeFT3qH"
+solplay = "B66pGY9Bcn9wQP84RDEJNS95ffdQLp9wVbe1aNdtFaeq"
 
 [programs.devnet]
-solplay = "CeRXXJKFR4CCQtLXiG39hnNh3HQ9NuxKjGYprxeFT3qH"
+solplay = "B66pGY9Bcn9wQP84RDEJNS95ffdQLp9wVbe1aNdtFaeq"
 
 [provider]
 cluster = "devnet"

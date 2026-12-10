@@ -15,7 +15,7 @@ pub mod state;
 
 pub use instructions::*;
 
-declare_id!("CeRXXJKFR4CCQtLXiG39hnNh3HQ9NuxKjGYprxeFT3qH");
+declare_id!("B66pGY9Bcn9wQP84RDEJNS95ffdQLp9wVbe1aNdtFaeq");
 
 #[program]
 pub mod solplay {
